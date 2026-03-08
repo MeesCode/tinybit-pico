@@ -8,9 +8,10 @@
 #include "TinyBit-lib/tinybit.h"
 
 // I2S pin definitions
-#define I2S_PIN_DIN     7
-#define I2S_PIN_BCLK    8
-#define I2S_PIN_LRCLK   9
+#define I2S_PIN_DIN     6
+#define I2S_PIN_BCLK    7
+#define I2S_PIN_LRCLK   8
+#define I2S_PIN_SDMODE   9
 
 // Audio configuration
 #define I2S_SAMPLE_RATE     22000

@@ -18,6 +18,7 @@
 #include "ff.h"
 #include "i2s.h"
 #include "st7789_lcd.h"
+#include "helpers.h"
 
 volatile bool frame_ready = false;    // Signal from core0 to core1
 
@@ -49,17 +50,8 @@ int sd_gamecount(void) {
         // Skip directories
         if (fno.fattrib & AM_DIR) continue;
 
-        // Check for .png extension (case insensitive)
-        size_t len = strlen(fno.fname);
-        if (len > 4) {
-            const char* ext = &fno.fname[len - 4];
-            if ((ext[0] == '.' || ext[0] == '.') &&
-                (ext[1] == 'p' || ext[1] == 'P') &&
-                (ext[2] == 'n' || ext[2] == 'N') &&
-                (ext[3] == 'g' || ext[3] == 'G')) {
-                count++;
-            }
-        }
+        if (has_tb_png_ext(fno.fname))
+            count++;
     }
 
     f_closedir(&dir);
@@ -84,39 +76,32 @@ void sd_gameload(int index) {
 
         if (fno.fattrib & AM_DIR) continue;
 
-        size_t len = strlen(fno.fname);
-        if (len > 4) {
-            const char* ext = &fno.fname[len - 4];
-            if ((ext[0] == '.') &&
-                (ext[1] == 'p' || ext[1] == 'P') &&
-                (ext[2] == 'n' || ext[2] == 'N') &&
-                (ext[3] == 'g' || ext[3] == 'G')) {
-                if (count == index) {
-                    f_closedir(&dir);
+        if (has_tb_png_ext(fno.fname)) {
+            if (count == index) {
+                f_closedir(&dir);
 
-                    // Load this file
-                    FIL fil;
-                    fr = f_open(&fil, fno.fname, FA_READ);
-                    if (fr != FR_OK) {
-                        printf("Failed to open: %s\n", fno.fname);
-                        return;
-                    }
-
-                    printf("Loading: %s\n", fno.fname);
-
-                    char buffer[256];
-                    UINT bytes_read;
-                    while (1) {
-                        fr = f_read(&fil, buffer, sizeof(buffer), &bytes_read);
-                        if (fr != FR_OK || bytes_read == 0) break;
-                        tinybit_feed_cartridge((uint8_t*)buffer, bytes_read);
-                    }
-
-                    f_close(&fil);
+                // Load this file
+                FIL fil;
+                fr = f_open(&fil, fno.fname, FA_READ);
+                if (fr != FR_OK) {
+                    printf("Failed to open: %s\n", fno.fname);
                     return;
                 }
-                count++;
+
+                printf("Loading: %s\n", fno.fname);
+
+                char buffer[256];
+                UINT bytes_read;
+                while (1) {
+                    fr = f_read(&fil, buffer, sizeof(buffer), &bytes_read);
+                    if (fr != FR_OK || bytes_read == 0) break;
+                    tinybit_feed_cartridge((uint8_t*)buffer, bytes_read);
+                }
+
+                f_close(&fil);
+                return;
             }
+            count++;
         }
     }
 
@@ -126,12 +111,23 @@ void sd_gameload(int index) {
 void tinybit_poll_input(void) {
     // Update button states
     // Example: Read GPIO pins and update button_state array
-    tb_mem.button_input[TB_BUTTON_A] = gpio_get(17); 
-    tb_mem.button_input[TB_BUTTON_B] = gpio_get(16); 
-    tb_mem.button_input[TB_BUTTON_UP] = gpio_get(21); // 21 
-    tb_mem.button_input[TB_BUTTON_DOWN] = gpio_get(19); 
-    tb_mem.button_input[TB_BUTTON_LEFT] = gpio_get(18); 
-    tb_mem.button_input[TB_BUTTON_RIGHT] = gpio_get(20); 
+    tb_mem.button_input[TB_BUTTON_A] = !gpio_get(16); 
+    tb_mem.button_input[TB_BUTTON_B] = !gpio_get(17); 
+    tb_mem.button_input[TB_BUTTON_UP] = !gpio_get(20);
+    tb_mem.button_input[TB_BUTTON_DOWN] = !gpio_get(23); 
+    tb_mem.button_input[TB_BUTTON_LEFT] = !gpio_get(21); 
+    tb_mem.button_input[TB_BUTTON_RIGHT] = !gpio_get(22); 
+
+    // printf("sd detect: %d\n", !gpio_get(14)); // SD card detect pin (active low)
+
+    // printf("Buttons: A=%d B=%d UP=%d DOWN=%d LEFT=%d RIGHT=%d\n",
+    //     tb_mem.button_input[TB_BUTTON_A],
+    //     tb_mem.button_input[TB_BUTTON_B],
+    //     tb_mem.button_input[TB_BUTTON_UP],
+    //     tb_mem.button_input[TB_BUTTON_DOWN],
+    //     tb_mem.button_input[TB_BUTTON_LEFT],
+    //     tb_mem.button_input[TB_BUTTON_RIGHT]
+    // );
 }
 
 int to_ms(void) {
@@ -169,19 +165,19 @@ int main() {
     else
       printf("system clock now 200MHz\n");
 
+    // init buttons (active low)
     gpio_init(16);
     gpio_init(17);
-    gpio_init(18);
-    gpio_init(19);
     gpio_init(20);
+    gpio_init(23);
     gpio_init(21);
-
+    gpio_init(22);
     gpio_set_dir(16, GPIO_IN);
     gpio_set_dir(17, GPIO_IN);
-    gpio_set_dir(18, GPIO_IN);
-    gpio_set_dir(19, GPIO_IN);
     gpio_set_dir(20, GPIO_IN);
+    gpio_set_dir(23, GPIO_IN);
     gpio_set_dir(21, GPIO_IN);
+    gpio_set_dir(22, GPIO_IN);
 
     // Initialize and clear LCD display
     lcd_init_display();

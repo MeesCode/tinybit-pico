@@ -157,6 +157,12 @@ static inline void st7789_start_pixels(PIO pio, uint sm) {
 }
 
 void lcd_init_display(void) {
+
+    // turn on backlight
+    gpio_init(PIN_BL);
+    gpio_set_dir(PIN_BL, GPIO_OUT);
+    gpio_put(PIN_BL, 1);
+
     uint offset = pio_add_program(pio, &st7789_lcd_program);
     st7789_lcd_program_init(pio, sm, offset, PIN_DIN, PIN_CLK, SERIAL_CLK_DIV);
 

@@ -77,6 +77,11 @@ void i2s_init(void) {
     // Add I2S program to PIO
     i2s_pio_offset = pio_add_program(i2s_pio, &i2s_out_program);
 
+    // sdmode pin (if used) can be configured here if needed, currently left unconnected
+    gpio_init(I2S_PIN_SDMODE);
+    gpio_set_dir(I2S_PIN_SDMODE, GPIO_OUT);
+    gpio_put(I2S_PIN_SDMODE, 1);
+
     // Initialize the I2S program
     i2s_out_program_init(
         i2s_pio,

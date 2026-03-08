@@ -47,6 +47,7 @@ add_executable(tinybit
     syscalls.c
     hw_config.c
     i2s.c
+    helpers.c
 )
 
 pico_generate_pio_header(tinybit ${CMAKE_CURRENT_LIST_DIR}/st7789_lcd.pio)
