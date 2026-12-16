@@ -138,6 +138,14 @@ void log_printf(const char* msg) {
     printf("%s", msg);
 }
 
+// Lua errors (syntax and runtime); without this callback the engine drops them
+void lua_error_printf(const char* message, const char* traceback) {
+    printf("Lua error: %s\n", message);
+    if (traceback) {
+        printf("%s\n", traceback);
+    }
+}
+
 void audio_queue_handler(void) {
     i2s_queue_samples();
 }
@@ -198,6 +206,7 @@ int main() {
 
     // Set up TinyBit callbacks
     tinybit_log_cb(log_printf);
+    tinybit_error_cb(lua_error_printf);
     tinybit_gamecount_cb(sd_gamecount);
     tinybit_gameload_cb(sd_gameload);
     tinybit_render_cb(render_frame_handler);
