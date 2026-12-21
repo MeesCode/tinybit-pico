@@ -19,21 +19,25 @@
 #define SCREEN_WIDTH 240
 #define SCREEN_HEIGHT 240
 
+// The panel is 240x320: center the square image along the long axis
+#define PANEL_LENGTH 320
+#define CENTER_OFFSET ((PANEL_LENGTH - 240) / 2)
+
 #define RENDER_WIDTH 128
 #define RENDER_HEIGHT 128
 
 // LCD rotation: 0, 90, 180, or 270 degrees
 #ifndef LCD_ROTATION
-#define LCD_ROTATION 0
+#define LCD_ROTATION 90
 #endif
 
-#if LCD_ROTATION == 0
+#if LCD_ROTATION == 0 
   #define MADCTL_VAL  0x00
   #define COL_START   0
-  #define ROW_START   0
+  #define ROW_START   CENTER_OFFSET
 #elif LCD_ROTATION == 90
   #define MADCTL_VAL  0x60
-  #define COL_START   0
+  #define COL_START   CENTER_OFFSET
   #define ROW_START   0
 #else
   #error "LCD_ROTATION must be 0 or 90"
@@ -41,8 +45,9 @@
 
 #define COL_END   (COL_START + SCREEN_WIDTH - 1)
 #define ROW_END   (ROW_START + SCREEN_HEIGHT - 1)
-#define PTLAR_START (COL_START > 0 || ROW_START > 0 ? 80 : 0)
-#define PTLAR_END   (COL_START > 0 || ROW_START > 0 ? 319 : 239)
+// Partial display area (panel lines); must cover exactly the image, the rest stays blank
+#define PTLAR_START CENTER_OFFSET
+#define PTLAR_END   (CENTER_OFFSET + 240 - 1)
 
 // Fixed-point fractional bits for scaling
 #define FRAC_BITS 16
