@@ -19,9 +19,9 @@
 #define SCREEN_WIDTH 240
 #define SCREEN_HEIGHT 240
 
-// The panel is 240x320: center the square image along the long axis
+// The panel is 240x320: center the square image along the long axis of the device
 #define PANEL_LENGTH 320
-#define CENTER_OFFSET ((PANEL_LENGTH - 240) / 2)
+#define CENTER_OFFSET ((PANEL_LENGTH - 240) / 2) + 15
 
 #define RENDER_WIDTH 128
 #define RENDER_HEIGHT 128

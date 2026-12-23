@@ -32,6 +32,8 @@ uint8_t frame_buffer_copy[TB_SCREEN_WIDTH * TB_SCREEN_HEIGHT * 2];
 static FATFS fs;
 static bool fs_mounted = false;
 
+static bool muted_changed = false;
+
 // Count PNG files in root directory
 int sd_gamecount(void) {
     if (!fs_mounted) return 0;
@@ -118,16 +120,24 @@ void tinybit_poll_input(void) {
     tb_mem.button_input[TB_BUTTON_LEFT] = !gpio_get(21); 
     tb_mem.button_input[TB_BUTTON_RIGHT] = !gpio_get(22); 
 
-    // printf("sd detect: %d\n", !gpio_get(14)); // SD card detect pin (active low)
+    // up and down to muted
+    if(!gpio_get(20) && !gpio_get(23) && !muted_changed){
+        muted = !muted;
+        muted_changed = true;
+        gpio_put(24, muted);
+    }
 
-    // printf("Buttons: A=%d B=%d UP=%d DOWN=%d LEFT=%d RIGHT=%d\n",
-    //     tb_mem.button_input[TB_BUTTON_A],
-    //     tb_mem.button_input[TB_BUTTON_B],
-    //     tb_mem.button_input[TB_BUTTON_UP],
-    //     tb_mem.button_input[TB_BUTTON_DOWN],
-    //     tb_mem.button_input[TB_BUTTON_LEFT],
-    //     tb_mem.button_input[TB_BUTTON_RIGHT]
-    // );
+    // prevent mute from rapidly toggling
+    if((gpio_get(20) || gpio_get(23)) && muted_changed) {
+        muted_changed = false;
+    }
+
+    // left and right for vibration
+    if(!gpio_get(21) && !gpio_get(22)){
+        gpio_put(15, true);
+    } else {
+        gpio_put(15, false);
+    }
 }
 
 int to_ms(void) {
@@ -180,12 +190,16 @@ int main() {
     gpio_init(23);
     gpio_init(21);
     gpio_init(22);
+    gpio_init(24);
+    gpio_init(15);
     gpio_set_dir(16, GPIO_IN);
     gpio_set_dir(17, GPIO_IN);
     gpio_set_dir(20, GPIO_IN);
     gpio_set_dir(23, GPIO_IN);
     gpio_set_dir(21, GPIO_IN);
     gpio_set_dir(22, GPIO_IN);
+    gpio_set_dir(24, GPIO_OUT);
+    gpio_set_dir(15, GPIO_OUT);
 
     // Initialize and clear LCD display
     lcd_init_display();

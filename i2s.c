@@ -8,6 +8,8 @@
 
 #include "main.h"
 
+bool muted = false;
+
 // PIO and state machine configuration
 static PIO i2s_pio = pio1;  // Use PIO1 (PIO0 is used by LCD)
 static uint i2s_sm = 0;
@@ -127,7 +129,10 @@ void i2s_queue_samples() {
     // I2S format: left in upper 16 bits, right in lower 16 bits
     for (uint32_t i = 0; i < TB_AUDIO_FRAME_SAMPLES; i++) {
         uint16_t sample = (uint16_t)tinybit_memory->audio_buffer[i];
-        fill_buffer[i] = ((uint32_t)sample << 16) | sample;
+        if(!muted) 
+            fill_buffer[i] = ((uint32_t)sample << 16) | sample;
+        else
+            fill_buffer[i] = 0;
     }
 
     // Check if DMA is running

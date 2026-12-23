@@ -17,6 +17,8 @@
 #define I2S_SAMPLE_RATE     22000
 #define I2S_BITS_PER_SAMPLE 16
 
+extern bool muted;
+
 // Initialize I2S peripheral with PIO and DMA
 void i2s_init(void);
 void i2s_queue_samples(void);
